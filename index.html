@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L.S.S DIESEL</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#f4f6f9;
+color:#222;
+}
+
+header{
+background:#0a3d62;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header h1{
+font-size:26px;
+}
+
+header p{
+font-size:14px;
+opacity:.9;
+}
+
+.location{
+font-size:13px;
+margin-top:5px;
+}
+
+.filters{
+display:flex;
+gap:10px;
+overflow-x:auto;
+padding:15px;
+background:white;
+}
+
+.filters button{
+padding:8px 15px;
+border:none;
+background:#eaeaea;
+border-radius:20px;
+cursor:pointer;
+}
+
+.filters button.active{
+background:#0a3d62;
+color:white;
+}
+
+.products{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:15px;
+padding:15px;
+}
+
+.product{
+background:white;
+border-radius:10px;
+padding:10px;
+box-shadow:0 2px 5px rgba(0,0,0,.08);
+display:flex;
+flex-direction:column;
+}
+
+.product img{
+width:100%;
+height:120px;
+object-fit:cover;
+border-radius:8px;
+}
+
+.product h3{
+font-size:15px;
+margin:8px 0;
+}
+
+.price{
+color:#0a3d62;
+font-weight:600;
+}
+
+.product button{
+margin-top:auto;
+background:#0a3d62;
+color:white;
+border:none;
+padding:8px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.cart-btn{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#e74c3c;
+color:white;
+width:55px;
+height:55px;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:20px;
+cursor:pointer;
+}
+
+.cart-count{
+position:absolute;
+top:-5px;
+right:-5px;
+background:black;
+color:white;
+border-radius:50%;
+padding:3px 6px;
+font-size:12px;
+}
+
+.cart{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+max-height:80vh;
+overflow:auto;
+box-shadow:0 -2px 10px rgba(0,0,0,.2);
+padding:15px;
+display:none;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+margin:10px 0;
+}
+
+.qty button{
+padding:3px 8px;
+}
+
+.total{
+font-weight:bold;
+margin-top:10px;
+}
+
+.checkout{
+background:#27ae60;
+color:white;
+padding:10px;
+border:none;
+width:100%;
+margin-top:10px;
+}
+
+form input,form textarea{
+width:100%;
+padding:8px;
+margin-top:8px;
+}
+
+.whatsapp{
+position:fixed;
+bottom:90px;
+right:20px;
+background:#25D366;
+color:white;
+padding:12px 15px;
+border-radius:30px;
+text-decoration:none;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>L.S.S. DIESEL</h1>
+<p>WE IN JUST 15 MINUTE</p>
+<div class="location">NOIDA | Call: 8587865611 / 9220730754</div>
+</header>
+
+<div class="filters">
+<button class="active" onclick="filter('all')">All</button>
+<button onclick="filter('generator')">Generators</button>
+<button onclick="filter('spare')">Spare Parts</button>
+<button onclick="filter('service')">Servicing</button>
+<button onclick="filter('panel')">Electric Panel</button>
+</div>
+
+<div class="products" id="products"></div>
+
+<div class="cart-btn" onclick="toggleCart()">
+🛒
+<div class="cart-count" id="cartCount">0</div>
+</div>
+
+<a class="whatsapp" href="https://wa.me/918587865611" target="_blank">
+Chat on WhatsApp
+</a>
+
+<div class="cart" id="cart">
+
+<h2>Your Cart</h2>
+
+<div id="cartItems"></div>
+
+<div class="total" id="total"></div>
+
+<button class="checkout" onclick="showForm()">Place Order</button>
+
+<div id="orderForm" style="display:none">
+
+<form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" onsubmit="prepareOrder()">
+
+<input name="name" placeholder="Customer Name" required>
+<input name="phone" placeholder="Phone Number" required>
+<textarea name="address" placeholder="Delivery Address" required></textarea>
+<textarea name="note" placeholder="Special instructions"></textarea>
+
+<input type="hidden" name="order_details" id="orderDetails">
+
+<button class="checkout" type="submit">Submit Order</button>
+
+</form>
+
+</div>
+
+</div>
+
+<script>
+
+const products=[
+
+{ id:1,name:"1200 KVA Cummins Generator",price:1000,cat:"generator",img:"https://i.ibb.co/t3xk1G5/generator.jpg",desc:"Premium Cummins generator heavy duty" },
+
+{ id:2,name:"150 KVA Cummins with Canopy",price:1000,cat:"generator",img:"https://i.ibb.co/t3xk1G5/generator.jpg",desc:"Silent canopy diesel generator" },
+
+{ id:3,name:"Generator Servicing",price:1000,cat:"service",img:"https://i.ibb.co/fH6vL9L/service.jpg",desc:"Full diesel generator servicing" },
+
+{ id:4,name:"Diesel Injector",price:1000,cat:"spare",img:"https://i.ibb.co/j4Wq8hX/injector.jpg",desc:"High performance injector" },
+
+{ id:5,name:"Diesel Fuel Pump",price:1000,cat:"spare",img:"https://i.ibb.co/j4Wq8hX/pump.jpg",desc:"Reliable diesel fuel pump" },
+
+{ id:6,name:"Kirloskar Generator",price:1000,cat:"generator",img:"https://i.ibb.co/t3xk1G5/generator.jpg",desc:"Industrial generator set" },
+
+{ id:7,name:"Mahindra Generator",price:1000,cat:"generator",img:"https://i.ibb.co/t3xk1G5/generator.jpg",desc:"Power backup solution" },
+
+{ id:8,name:"Electric Control Panel",price:1000,cat:"panel",img:"https://i.ibb.co/g7t9Gx7/panel.jpg",desc:"Industrial electric panel" },
+
+{ id:9,name:"Automatic Transfer Switch",price:1000,cat:"panel",img:"https://i.ibb.co/g7t9Gx7/panel.jpg",desc:"Generator automatic switching panel" },
+
+{ id:10,name:"Greaves Diesel Engine",price:1000,cat:"spare",img:"https://i.ibb.co/j4Wq8hX/engine.jpg",desc:"High quality diesel engine" }
+
+];
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+function renderProducts(list){
+const container=document.getElementById("products");
+container.innerHTML="";
+
+list.forEach(p=>{
+container.innerHTML+=`
+<div class="product">
+<img loading="lazy" src="${p.img}" alt="${p.name}">
+<h3>${p.name}</h3>
+<div class="price">₹${p.price}</div>
+<p>${p.desc}</p>
+<button onclick="addToCart(${p.id})">Add to Cart</button>
+</div>`;
+});
+}
+
+function filter(cat){
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+event.target.classList.add("active");
+
+if(cat=="all"){
+renderProducts(products);
+}else{
+renderProducts(products.filter(p=>p.cat==cat));
+}
+}
+
+function addToCart(id){
+
+let item=cart.find(i=>i.id==id);
+
+if(item){
+item.qty++;
+}else{
+const p=products.find(p=>p.id==id);
+cart.push({...p,qty:1});
+}
+
+saveCart();
+renderCart();
+}
+
+function saveCart(){
+localStorage.setItem("cart",JSON.stringify(cart));
+document.getElementById("cartCount").innerText=cart.reduce((a,b)=>a+b.qty,0);
+}
+
+function renderCart(){
+
+const box=document.getElementById("cartItems");
+box.innerHTML="";
+let total=0;
+
+cart.forEach((item,i)=>{
+
+total+=item.price*item.qty;
+
+box.innerHTML+=`
+<div class="cart-item">
+<div>
+${item.name}<br>
+₹${item.price}
+</div>
+
+<div class="qty">
+<button onclick="changeQty(${i},-1)">-</button>
+${item.qty}
+<button onclick="changeQty(${i},1)">+</button>
+</div>
+
+<button onclick="removeItem(${i})">x</button>
+
+</div>
+`;
+});
+
+document.getElementById("total").innerText="Total: ₹"+total;
+
+}
+
+function changeQty(i,val){
+cart[i].qty+=val;
+if(cart[i].qty<=0)cart.splice(i,1);
+saveCart();
+renderCart();
+}
+
+function removeItem(i){
+cart.splice(i,1);
+saveCart();
+renderCart();
+}
+
+function toggleCart(){
+const c=document.getElementById("cart");
+c.style.display=c.style.display=="block"?"none":"block";
+}
+
+function showForm(){
+document.getElementById("orderForm").style.display="block";
+}
+
+function prepareOrder(){
+
+let text="ORDER DETAILS:\n\n";
+
+cart.forEach(i=>{
+text+=`${i.name} | Qty:${i.qty} | Price:${i.price}\n`;
+});
+
+let total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+
+text+="\nTOTAL: ₹"+total;
+
+document.getElementById("orderDetails").value=text;
+
+localStorage.removeItem("cart");
+
+}
+
+renderProducts(products);
+saveCart();
+renderCart();
+
+</script>
+
+</body>
+</html>
